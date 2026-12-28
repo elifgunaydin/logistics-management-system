@@ -58,7 +58,7 @@ Uygulama `https://localhost:7038` adresinde açılır. Şifreler en az 6 karakte
 
 ## Testler
 
-Tasarım desenlerini ve sipariş kurallarını doğrulayan 22 birim testi vardır. Testler her push'ta GitHub Actions ile çalışır:
+Tasarım desenlerini ve sipariş kurallarını doğrulayan 23 birim testi vardır. Testler her push'ta GitHub Actions ile çalışır:
 
 ```bash
 dotnet test LogisticsSystem.Tests

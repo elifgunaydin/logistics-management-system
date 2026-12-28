@@ -5,6 +5,7 @@
     {
         public bool BasariliMi { get; set; }
         public string TakipNo { get; set; }
+        public decimal OdenenTutar { get; set; }
         public string Mesaj { get; set; }
     }
 }

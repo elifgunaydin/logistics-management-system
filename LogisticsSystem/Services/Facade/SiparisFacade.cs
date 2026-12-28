@@ -20,21 +20,7 @@ namespace LogisticsSystem.Services.Facade
         {
             var sonuc = new SiparisSonuc();
 
-            // 1. Ödeme Alt Sistemi
-            IOdemeYontemi odeme = OdemeFactory.OdemeYontemiOlustur(odemeTipi);
-            bool odemeBasarili = odeme.OdemeYap(tutar);
-
-            if (!odemeBasarili)
-            {
-                sonuc.BasariliMi = false;
-                sonuc.Mesaj = "Ödeme işlemi başarısız oldu.";
-                return sonuc;
-            }
-
-            // 2. Sipariş Durum Alt Sistemi
-            siparis.DurumuIlerlet();
-
-            // 3. Kargo Alt Sistemi (Adapter Pattern)
+            // 1. Kargo Alt Sistemi (Adapter Pattern)
             IKargoServisi kargo = KargoServisiSec(kargoFirmasi);
 
             // Decorator Pattern (Ek Hizmetler) ***
@@ -48,12 +34,29 @@ namespace LogisticsSystem.Services.Facade
                 kargo = new KirilacakEsyaDecorator(kargo);
             }
 
-            // Son kargo ücretini hesapla ve takip numarasını al
             decimal kargoUcreti = kargo.KargoUcretiHesapla(agirlik, mesafe);
+            decimal odenecekTutar = tutar + kargoUcreti;
+
+            // 2. Ödeme Alt Sistemi (ürünler + kargo birlikte tahsil edilir)
+            IOdemeYontemi odeme = OdemeFactory.OdemeYontemiOlustur(odemeTipi);
+            bool odemeBasarili = odeme.OdemeYap(odenecekTutar);
+
+            if (!odemeBasarili)
+            {
+                sonuc.BasariliMi = false;
+                sonuc.Mesaj = "Ödeme işlemi başarısız oldu.";
+                return sonuc;
+            }
+
+            // 3. Sipariş Durum Alt Sistemi
+            siparis.DurumuIlerlet();
+
+            // Ödeme alındıktan sonra takip numarası üretilir
             sonuc.TakipNo = kargo.TakipNumarasiAl();
+            sonuc.OdenenTutar = odenecekTutar;
 
             // 4. Loglama Alt Sistemi 
-            LoggerService.Instance.Log($"Sipariş tamamlandı. Tutar: {tutar:C2}, Kargo Ücreti: {kargoUcreti:C2}, Kargo: {kargoFirmasi}, Takip No: {sonuc.TakipNo}", kullaniciAdi);
+            LoggerService.Instance.Log($"Sipariş tamamlandı. Ödenen Tutar: {odenecekTutar:C2}, Kargo Ücreti: {kargoUcreti:C2}, Kargo: {kargoFirmasi}, Takip No: {sonuc.TakipNo}", kullaniciAdi);
 
             sonuc.BasariliMi = true;
             sonuc.Mesaj = $"Sipariş alındı. Kargo Ücreti: {kargoUcreti:C2} -";
