@@ -1,0 +1,139 @@
+﻿@using System.Globalization
+@using LogisticsSystem.Services.Kargo
+@model IEnumerable<LogisticsSystem.Data.SepetElemani>
+@{
+    ViewData["Title"] = "Alışveriş Sepetim";
+    decimal urunlerToplami = Model?.Sum(s => s.SecilenUrun.ToplamFiyatHesapla() * s.Adet) ?? 0;
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold"><i class="fa-solid fa-cart-shopping me-2 text-success"></i>Alışveriş Sepetim</h3>
+    <hr />
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-warning text-center p-5 rounded-4 shadow-sm">
+            <i class="fa-solid fa-cart-arrow-down fa-3x mb-3 text-muted"></i>
+            <h4>Sepetinizde ürün bulunmamaktadır.</h4>
+            <a asp-controller="Urun" asp-action="Index" class="btn btn-primary mt-3">Ürünlere Git</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-7">
+                <table class="table table-bordered bg-white shadow-sm rounded">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ürün Adı</th>
+                            <th>Birim Fiyat</th>
+                            <th>Adet</th>
+                            <th>Toplam</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.SecilenUrun.Ad</td>
+                                <td>@item.SecilenUrun.ToplamFiyatHesapla().ToString("C2")</td>
+                                <td>@item.Adet</td>
+                                <td class="fw-bold">@((item.SecilenUrun.ToplamFiyatHesapla() * item.Adet).ToString("C2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card shadow-sm border-0 bg-white rounded-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Sipariş Özeti</h5>
+
+                        <form asp-controller="Sepet" asp-action="SiparisTamamla" method="post">
+                            <div class="mb-3 border-bottom pb-3">
+                                <label class="form-label fw-bold text-dark">Ödeme Yöntemi</label>
+                                <select name="odemeYontemi" class="form-select border-primary shadow-sm">
+                                    <option value="KrediKarti">Kredi Kartı ile Öde</option>
+                                    <option value="Havale">Havale / EFT ile Öde</option>
+                                    <option value="Kripto">Kripto Para ile Öde</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Kargo Firması</label>
+                                <select name="kargoFirmasi" id="kargoFirmasi" class="form-select shadow-sm" onchange="hesapla()">
+                                    @foreach (var tarife in (List<KargoTarifesi>)ViewBag.KargoTarifeleri)
+                                    {
+                                        <option value="@tarife.Kod"
+                                                data-sabit="@tarife.SabitUcret.ToString(CultureInfo.InvariantCulture)"
+                                                data-km="@tarife.KmUcreti.ToString(CultureInfo.InvariantCulture)">@tarife.Ad (@tarife.SabitUcret.ToString("N2") TL + @tarife.KmUcreti.ToString("N2") TL/KM)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Mesafe (KM)</label>
+                                <input type="number" name="mesafe" id="mesafe" class="form-control shadow-sm" value="0" min="0" oninput="hesapla()" />
+                            </div>
+
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" name="sigortaIste" id="sigorta" value="true" onchange="hesapla()">
+                                <label class="form-check-label" for="sigorta">Sigorta (+@SigortaDecorator.SigortaBedeli.ToString("N0") TL)</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-4">
+                                <input class="form-check-input" type="checkbox" name="kirilacakEsya" id="kirilacakEsya" value="true" onchange="hesapla()">
+                                <label class="form-check-label" for="kirilacakEsya">Kırılacak Eşya Koruması (kargo ücretine +%@((KirilacakEsyaDecorator.KorumaOrani * 100).ToString("N0")))</label>
+                            </div>
+
+                            <div class="bg-light p-3 rounded-3 mb-4">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Ürünler:</span>
+                                    <span>@urunlerToplami.ToString("C2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Kargo:</span>
+                                    <span id="kargoUcreti">₺0,00</span>
+                                </div>
+                                <div class="d-flex justify-content-between fw-bold text-success fs-5 border-top pt-2 mt-2">
+                                    <span>GENEL TOPLAM:</span>
+                                    <span id="genelToplam">@urunlerToplami.ToString("C2")</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 fw-bold btn-lg shadow">Siparişi Onayla</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function hesapla() {
+        const select = document.getElementById("kargoFirmasi");
+        if (!select) return; // Sepet boşken form gösterilmez
+
+        // C# decimal değerini JavaScript'e hatasız (noktalı) aktarmanın en güvenli yolu
+        const urunlerToplami = @urunlerToplami.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        const mesafeInput = document.getElementById("mesafe").value;
+        const mesafe = mesafeInput ? parseFloat(mesafeInput) : 0;
+
+        const tarife = select.options[select.selectedIndex].dataset;
+
+        const sigorta = document.getElementById("sigorta").checked ? @SigortaDecorator.SigortaBedeli.ToString(CultureInfo.InvariantCulture) : 0;
+        const korumaOrani = document.getElementById("kirilacakEsya").checked ? @KirilacakEsyaDecorator.KorumaOrani.ToString(CultureInfo.InvariantCulture) : 0;
+
+        let kargoUcreti = (parseFloat(tarife.sabit) + mesafe * parseFloat(tarife.km) + sigorta) * (1 + korumaOrani);
+        let genelToplam = urunlerToplami + kargoUcreti;
+
+        // Fiyatları TL formatında ekrana yazdırıyoruz
+        document.getElementById("kargoUcreti").innerText = "₺" + kargoUcreti.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("genelToplam").innerText = "₺" + genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    hesapla();
+</script>

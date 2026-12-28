@@ -1,0 +1,54 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <h2>Create a new account.</h2>
+            <hr />
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <label asp-for="Input.Email">Email</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.Password">Password</label>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Kayıt Ol</button>
+        </form>
+    </div>
+    <div class="col-md-6 col-md-offset-2">
+    <section class="mt-5 mt-md-0 bg-white p-4 rounded-4 shadow-sm border">
+        <h3 class="fw-bold text-dark text-center mb-4"><i class="fa-solid fa-users me-2 text-primary"></i>Aramıza Katılın</h3>
+        <hr />
+        <p class="text-muted text-center mb-4">
+            Akıllı Tedarik ve Lojistik Yönetim Sistemi'ne kayıt olarak siparişlerinizi yönetmeye hemen başlayın.
+        </p>
+        <ul class="list-unstyled text-muted">
+            <li class="mb-3"><i class="fa-solid fa-check text-success me-2"></i> Kolay Sipariş ve Ödeme Adımları</li>
+            <li class="mb-3"><i class="fa-solid fa-check text-success me-2"></i> Detaylı Fatura ve Sipariş Geçmişi</li>
+            <li class="mb-3"><i class="fa-solid fa-check text-success me-2"></i> Stok Düşüşü Anında Hızlı Tedarik</li>
+        </ul>
+        <div class="text-center mt-4 pt-3 border-top">
+            <i class="fa-solid fa-boxes-packing fa-4x text-secondary opacity-50"></i>
+        </div>
+    </section>
+</div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

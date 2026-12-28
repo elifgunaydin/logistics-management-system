@@ -1,0 +1,67 @@
+﻿@model LogisticsSystem.Models.Entities.Urun
+@{
+    ViewData["Title"] = "Sipariş Ver";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fa-solid fa-cart-arrow-down me-2"></i>Sipariş Ekranı</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-controller="Siparis" asp-action="SiparisTamamla" method="post">
+                <input type="hidden" name="urunId" value="@Model.Id" />
+
+                <div class="alert alert-light border">
+                    <h5>Seçilen Ürün: <strong>@Model.Ad</strong></h5>
+                    <p class="mb-0 text-success fw-bold">Ürün Fiyatı: @Model.ToplamFiyatHesapla().ToString("C2")</p>
+                    <small class="text-muted">Mevcut Stok: @Model.StokMiktari adet</small>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Kaç Adet Alacaksınız?</label>
+                        <input type="number" name="adet" class="form-control" value="1" min="1" max="@Model.StokMiktari" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Ödeme Yöntemi</label>
+                        <select name="odemeYontemi" class="form-select">
+                            <option value="KrediKarti">Kredi Kartı</option>
+                            <option value="Havale">Havale / EFT</option>
+                            <option value="Kripto">Kripto Para</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row border-top pt-3 mt-2">
+                    <h5 class="mb-3 text-info"><i class="fa-solid fa-truck me-2"></i>Kargo ve Teslimat Bilgileri</h5>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Kargo Firması</label>
+                        <select name="kargoFirmasi" class="form-select">
+                            <option value="Aras">Aras Kargo</option>
+                            <option value="Yurtici">Yurtiçi Kargo</option>
+                            <option value="Global">Global Express (Yurtdışı)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Mesafe (KM)</label>
+                        <input type="number" name="mesafe" class="form-control" placeholder="Örn: 150" required />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Paket Ağırlığı (KG)</label>
+                        <input type="number" name="agirlik" class="form-control" placeholder="Örn: 2.5" required step="0.1" />
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" name="sigortaIste" value="true" id="sigorta" />
+                    <label class="form-check-label" for="sigorta">Kargo Sigortası İstiyorum (+50 TL)</label>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                    <i class="fa-solid fa-check me-2"></i> Siparişi Onayla ve Öde
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

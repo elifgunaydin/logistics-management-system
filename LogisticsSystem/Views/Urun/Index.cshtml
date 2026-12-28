@@ -1,0 +1,82 @@
+﻿@model IEnumerable<LogisticsSystem.Models.Entities.Urun>
+@{
+    // Sistemdeki toplam kritik stok miktarını hesapla
+    int kritikStokSayisi = Model.Count(u => u.StokMiktari <= 5);
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Akıllı Tedarik ve Lojistik Yönetim Sistemi - Ürün Listesi</h2>
+
+    @if ((User.IsInRole("DepoGorevlisi") || User.IsInRole("Yonetici")) && kritikStokSayisi > 0)
+    {
+        <div class="alert alert-danger shadow-sm border-0 rounded-4 mb-4 d-flex align-items-center">
+            <i class="fa-solid fa-triangle-exclamation fa-2x me-3"></i>
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">Kritik Stok Uyarısı!</h5>
+                <p class="mb-0">Sistemde <strong>@kritikStokSayisi adet</strong> ürün kritik stok seviyesindedir (5 ve altı). Lütfen stok sayımı ve girişi yapınız.</p>
+            </div>
+            <a asp-controller="Siparis" asp-action="StokGuncelle" class="btn btn-danger ms-auto fw-bold">Stoğa Git</a>
+        </div>
+    }
+
+    <div class="table-responsive shadow-sm rounded-3">
+        <table class="table table-striped table-hover border mb-0 bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th class="py-3">Ürün Adı</th>
+                    <th class="py-3">Tip</th>
+                    <th class="py-3">Birim/Baz Fiyat</th>
+                    <th class="py-3">Toplam Fiyat (Montaj Dahil)</th>
+                    <th class="py-3 text-center">Stok</th>
+                    <th class="py-3 text-center">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var urun in Model)
+                {
+                    bool stokKritikMi = urun.StokMiktari <= 5;
+
+                    <tr>
+                        <td class="align-middle">@urun.Ad</td>
+                        <td class="align-middle">@(urun is LogisticsSystem.Models.Entities.MontajUrun ? "Karmaşık/Montaj" : "Basit")</td>
+                        <td class="align-middle">@urun.Fiyat.ToString("C2")</td>
+                        <td class="align-middle text-success fw-bold">@urun.ToplamFiyatHesapla().ToString("C2")</td>
+
+                        <td class="align-middle text-center">
+                            <span class="badge @(stokKritikMi ? "bg-danger fs-6" : "bg-success") px-3 py-2">
+                                @urun.StokMiktari
+                            </span>
+                        </td>
+
+                        <td class="align-middle text-center">
+                            @if (User.IsInRole("Musteri"))
+                            {
+                                // SADECE MÜŞTERİ SEPETE EKLER
+                                <form asp-controller="Sepet" asp-action="Ekle" method="post" class="d-inline">
+                                    <input type="hidden" name="urunId" value="@urun.Id" />
+                                    <button type="submit" class="btn btn-primary btn-sm fw-bold">
+                                        <i class="fa-solid fa-cart-plus me-1"></i>Sepete Ekle
+                                    </button>
+                                </form>
+                            }
+                            else if (User.IsInRole("DepoGorevlisi") || User.IsInRole("Yonetici"))
+                            {
+                                // DEPO VE YÖNETİCİ STOK YÖNETİR
+                                <a asp-controller="Siparis" asp-action="StokGuncelle" class="btn btn-warning btn-sm fw-bold text-dark">
+                                    <i class="fa-solid fa-boxes-packing me-1"></i> Stok Yönet
+                                </a>
+                            }
+                            else
+                            {
+                                // KURYE VEYA MİSAFİR SADECE GÖRÜR
+                                <span class="text-muted fst-italic">
+                                    <i class="fa-solid fa-eye me-1"></i>Sadece Görüntüleme
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

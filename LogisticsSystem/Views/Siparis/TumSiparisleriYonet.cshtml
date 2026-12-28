@@ -1,0 +1,55 @@
+﻿@model IEnumerable<LogisticsSystem.Models.Entities.Siparis>
+
+<div class="container mt-4">
+    <h3 class="fw-bold"><i class="fa-solid fa-clipboard-list me-2 text-primary"></i>Tüm Siparişler Kontrol Paneli</h3>
+    <hr />
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Takip No</th>
+                    <th>Müşteri</th>
+                    <th>Durum</th>
+                    <th>Detay</th>
+                    <th>Yönetici İşlemleri</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    string durum = s.MevcutDurum.GetType().Name;
+                    <tr>
+                        <td class="fw-bold text-primary">@s.TakipNo</td>
+                        <td>@s.MusteriId</td>
+                        <td><span class="badge bg-info text-dark">@durum.Replace("Durumu", "")</span></td>
+                        <td>@s.SiparisDetaylari.Count Kalem Ürün</td>
+                        <td>
+                            <form asp-action="AdminSiparisIslem" method="post" class="d-inline">
+                                <input type="hidden" name="siparisId" value="@s.Id" />
+
+                                @if (durum != "TeslimEdildiDurumu" && durum != "IptalEdildiDurumu" && durum != "IadeDurumu")
+                                {
+                                    <button type="submit" name="islem" value="Ileri" class="btn btn-sm btn-primary fw-bold"><i class="fa-solid fa-forward-step"></i> İlerlet</button>
+                                }
+
+                                @if (durum != "KargodaDurumu" && durum != "TeslimEdildiDurumu" && durum != "IptalEdildiDurumu" && durum != "IadeDurumu")
+                                {
+                                    <button type="submit" name="islem" value="Iptal" class="btn btn-sm btn-danger fw-bold"><i class="fa-solid fa-ban"></i> İptal Et</button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

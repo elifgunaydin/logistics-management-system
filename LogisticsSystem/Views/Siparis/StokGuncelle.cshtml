@@ -1,0 +1,39 @@
+﻿@model IEnumerable<LogisticsSystem.Models.Entities.Urun>
+
+<div class="container mt-4">
+    <h3 class="fw-bold"><i class="fa-solid fa-warehouse me-2 text-info"></i>Depo ve Stok Yönetimi</h3>
+    <hr />
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+
+    <form asp-action="StokGuncelleIslem" method="post" class="card shadow-sm p-4 border-0">
+        <div class="mb-3">
+            <label class="form-label">Ürün Seçiniz</label>
+            <select name="urunId" class="form-select">
+                @foreach (var urun in Model)
+                {
+                    <option value="@urun.Id">@urun.Ad (Mevcut Stok: @urun.StokMiktari)</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Miktar</label>
+            <input type="number" name="miktar" class="form-control" required min="1" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">İşlem Tipi</label>
+            <select name="islemTipi" class="form-select">
+                <option value="Ekle">Stoğa Ekle (+)</option>
+                <option value="Dus">Stoktan Düş (-)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-check me-2"></i>Stoğu Güncelle</button>
+    </form>
+</div>

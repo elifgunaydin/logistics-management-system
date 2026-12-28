@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../LogisticsSystem.Tests/LogisticsSystem.Tests.csproj" Id="d8729237-4e7c-42ac-8502-2ad2ede6c60f" />
+  <Project Path="LogisticsSystem.csproj" />
+</Solution>

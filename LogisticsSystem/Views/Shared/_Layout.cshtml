@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Akıllı Lojistik A.Ş.</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-light">
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-4 py-3">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-truck-fast text-warning me-2"></i> Akıllı Lojistik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fa-solid fa-chart-pie me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-area="" asp-controller="Urun" asp-action="Index">
+                                <i class="fa-solid fa-boxes-stacked me-1"></i> Ürün & Tedarik
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Yonetici"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-bold" asp-area="" asp-controller="Siparis" asp-action="SistemLoglariniGoruntule">
+                                    <i class="fa-solid fa-server me-1"></i> Sistem Logları
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-bold" asp-area="" asp-controller="Siparis" asp-action="TumSiparisleriYonet">
+                                    <i class="fa-solid fa-clipboard-list me-1"></i> Tüm Siparişler
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Yonetici") || User.IsInRole("DepoGorevlisi"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-info fw-bold" asp-area="" asp-controller="Siparis" asp-action="StokGuncelle">
+                                    <i class="fa-solid fa-warehouse me-1"></i> Stok Yönetimi
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Kurye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Siparis" asp-action="TeslimatListem">
+                                    <i class="fa-solid fa-map-location-dot me-1"></i> Teslimat Rotam
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Musteri"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Sepet" asp-action="Index">
+                                    <i class="fa-solid fa-cart-shopping me-1"></i> Sepetim
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-primary fw-bold" asp-area="" asp-controller="Siparis" asp-action="Siparislerim">
+                                    <i class="fa-solid fa-box-open me-1"></i> Siparişlerim
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid px-4">
+        <main role="main" class="pb-3">
+            @if (TempData["Mesaj"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> @TempData["Mesaj"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-white mt-5">
+        <div class="container-fluid px-4 text-center">
+            &copy; 2026 - Akıllı Tedarik ve Lojistik Yönetim Sistemi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik ve Güvenlik</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

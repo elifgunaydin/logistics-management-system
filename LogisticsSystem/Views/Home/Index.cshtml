@@ -1,0 +1,163 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="container-fluid mt-2">
+    @if (!User.Identity.IsAuthenticated)
+    {
+        <div class="p-5 mb-4 bg-white rounded-4 shadow-sm border border-light text-center">
+            <div class="container-fluid py-5">
+                <i class="fa-solid fa-globe fa-5x text-primary mb-4 opacity-75"></i>
+                <h1 class="display-5 fw-bold text-dark">Akıllı Lojistik Ağına Hoş Geldiniz</h1>
+                <p class="col-md-8 mx-auto fs-5 text-muted mt-3">
+                    Yeni nesil tedarik zinciri ve lojistik yönetim sistemiyle tanışın.
+                    Müşteri olarak siparişlerinizi anlık takip edin, personel olarak operasyonları tek ekrandan yönetin.
+                </p>
+                <div class="mt-5">
+                    <a href="/Identity/Account/Login" class="btn btn-primary btn-lg fw-bold px-5 py-3 shadow me-3">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i> Sisteme Giriş Yap
+                    </a>
+                    <a href="/Identity/Account/Register" class="btn btn-outline-secondary btn-lg fw-bold px-5 py-3 shadow-sm">
+                        <i class="fa-solid fa-user-plus me-2"></i> Hemen Kayıt Ol
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold text-dark">
+                    <i class="fa-solid fa-house-chimney me-2"></i>Hoş Geldiniz, @User.Identity.Name
+                </h2>
+                <p class="text-muted">Akıllı Tedarik ve Lojistik Yönetim Sistemi operasyon merkezindesiniz.</p>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Musteri"))
+    {
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-primary text-white">
+                    <div class="card-body p-4 text-center">
+                        <i class="fa-solid fa-boxes-stacked fa-3x mb-3 opacity-75"></i>
+                        <h4 class="fw-bold">Alışverişe Başla</h4>
+                        <p>İhtiyacınız olan donanım parçalarını hemen sipariş verin.</p>
+                        <a asp-controller="Urun" asp-action="Index" class="btn btn-light fw-bold text-primary px-4 mt-2">Ürünlere Göz At</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-success text-white">
+                    <div class="card-body p-4 text-center">
+                        <i class="fa-solid fa-truck-fast fa-3x mb-3 opacity-75"></i>
+                        <h4 class="fw-bold">Sipariş Takibi</h4>
+                        <p>Verdiğiniz siparişlerin kargo durumunu anlık takip edin.</p>
+                        <a asp-controller="Siparis" asp-action="Siparislerim" class="btn btn-light fw-bold text-success px-4 mt-2">Kargomu Takip Et</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("Yonetici") || User.IsInRole("DepoGorevlisi") || User.IsInRole("Kurye"))
+    {
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-primary text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between p-4">
+                        <div>
+                            <h6 class="text-uppercase fw-semibold mb-2">Bekleyen Sipariş</h6>
+                            <h2 class="fw-bold mb-0">@ViewBag.BekleyenSiparis</h2>
+                        </div>
+                        <i class="fa-solid fa-box-open fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-warning text-dark">
+                    <div class="card-body d-flex align-items-center justify-content-between p-4">
+                        <div>
+                            <h6 class="text-uppercase fw-semibold mb-2">Yoldaki Kargolar</h6>
+                            <h2 class="fw-bold mb-0">@ViewBag.YoldakiKargolar</h2>
+                        </div>
+                        <i class="fa-solid fa-truck-fast fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-danger text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between p-4">
+                        <div>
+                            <h6 class="text-uppercase fw-semibold mb-2">Kritik Stok Uyarısı</h6>
+                            <h2 class="fw-bold mb-0">@ViewBag.KritikStok</h2>
+                        </div>
+                        <i class="fa-solid fa-triangle-exclamation fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-success text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between p-4">
+                        <div>
+                            <h6 class="text-uppercase fw-semibold mb-2">Teslim Edilen (Bugün)</h6>
+                            <h2 class="fw-bold mb-0">@ViewBag.TeslimEdilen</h2>
+                        </div>
+                        <i class="fa-solid fa-check-double fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-white border-bottom p-3">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-bolt me-2 text-warning"></i>Hızlı İşlemler</h5>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        @if (User.IsInRole("Yonetici") || User.IsInRole("DepoGorevlisi"))
+                        {
+                            <a asp-controller="Siparis" asp-action="StokGuncelle" class="btn btn-outline-info btn-lg m-2 px-4 py-3">
+                                <i class="fa-solid fa-boxes-packing mb-2 d-block fa-2x"></i> Depo Sayımı Yap
+                            </a>
+                        }
+
+                        @if (User.IsInRole("Yonetici"))
+                        {
+                            <a asp-controller="Siparis" asp-action="TumSiparisleriYonet" class="btn btn-outline-secondary btn-lg m-2 px-4 py-3">
+                                <i class="fa-solid fa-clipboard-list mb-2 d-block fa-2x"></i> Tüm Siparişleri Yönet
+                            </a>
+                        }
+
+                        @if (User.IsInRole("Kurye"))
+                        {
+                            <a asp-controller="Siparis" asp-action="TeslimatListem" class="btn btn-outline-success btn-lg m-2 px-4 py-3">
+                                <i class="fa-solid fa-map-location-dot mb-2 d-block fa-2x"></i> Teslimat Rotama Git
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-dark text-white">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-info me-2 text-info"></i>Sistem Durumu</h5>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3 border-bottom border-secondary pb-2">
+                                <i class="fa-solid fa-check text-success me-2"></i> Veritabanı Bağlantısı: Aktif
+                            </li>
+                            <li class="mb-3 border-bottom border-secondary pb-2">
+                                <i class="fa-solid fa-check text-success me-2"></i> Kargo API Servisleri: Çevrimiçi
+                            </li>
+                            <li class="mb-3 border-bottom border-secondary pb-2">
+                                <i class="fa-solid fa-check text-success me-2"></i> Ödeme Ağ Geçidi: Hazır
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

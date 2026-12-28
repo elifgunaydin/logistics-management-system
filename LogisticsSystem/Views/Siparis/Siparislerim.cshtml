@@ -1,0 +1,73 @@
+﻿@model IEnumerable<LogisticsSystem.Models.Entities.Siparis>
+@{
+    ViewData["Title"] = "Siparişlerim ve Kargo Takip";
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold"><i class="fa-solid fa-box-open me-2 text-primary"></i>Siparişlerim</h3>
+    <hr />
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["Hata"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center p-5 rounded-4 shadow-sm">
+            <i class="fa-solid fa-clock-rotate-left fa-3x mb-3 text-muted"></i>
+            <h4>Henüz hiç sipariş vermediniz.</h4>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var siparis in Model.OrderByDescending(s => s.Id))
+            {
+                string durum = siparis.MevcutDurum.GetType().Name;
+
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                            <strong>Sipariş No: Takip No: @siparis.TakipNo</strong>
+                            <span class="badge bg-info text-dark fw-bold px-3 py-2">
+                                @(durum.Replace("Durumu", ""))
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-3"><i class="fa-solid fa-truck me-2"></i>Kargo Durumu: Sistemsel olarak takip ediliyor.</p>
+
+                            <form asp-controller="Siparis" asp-action="MusteriSiparisIslem" method="post">
+                                <input type="hidden" name="siparisId" value="@siparis.Id" />
+
+                                @if (durum == "OnayBekliyorDurumu" || durum == "OnaylandiDurumu" || durum == "HazirlaniyorDurumu" || durum == "BeklemedeDurumu")
+                                {
+                                    <input type="hidden" name="islemTipi" value="Iptal" />
+                                    <button type="submit" class="btn btn-outline-danger w-100 fw-bold">
+                                        <i class="fa-solid fa-ban me-1"></i> Siparişi İptal Et
+                                    </button>
+                                }
+                                else if (durum == "KargodaDurumu" || durum == "TeslimEdildiDurumu")
+                                {
+                                    <input type="hidden" name="islemTipi" value="Iade" />
+                                    <button type="submit" class="btn btn-outline-warning text-dark w-100 fw-bold">
+                                        <i class="fa-solid fa-arrow-rotate-left me-1"></i> İade Talep Et
+                                    </button>
+                                }
+                                else if (durum == "IadeDurumu" || durum == "IptalEdildiDurumu")
+                                {
+                                    <button type="button" class="btn btn-secondary w-100 fw-bold" disabled>
+                                        <i class="fa-solid fa-check me-1"></i> İade/İptal İşlemi Tamamlandı
+                                    </button>
+                                }
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

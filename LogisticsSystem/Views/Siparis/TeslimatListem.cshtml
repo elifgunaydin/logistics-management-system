@@ -1,0 +1,66 @@
+﻿@model IEnumerable<LogisticsSystem.Models.Entities.Siparis>
+@{
+    ViewData["Title"] = "Kurye Teslimat Yönetimi";
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold text-success"><i class="fa-solid fa-map-location-dot me-2"></i>Kurye Operasyon Paneli</h3>
+    <hr />
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-success">
+                <tr>
+                    <th>Sipariş No</th>
+                    <th>Müşteri</th>
+                    <th>Mevcut Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var siparis in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-success">@siparis.TakipNo</td>
+                        <td>@siparis.MusteriId</td>
+                        <td>
+                            <span class="badge bg-info text-dark fw-bold px-2 py-1">
+                                @siparis.MevcutDurum.GetType().Name.Replace("Durumu", "")
+                            </span>
+                        </td>
+                        <td>
+                            @{
+                                string durum = siparis.MevcutDurum.GetType().Name;
+                            }
+
+                            @if (durum == "IptalEdildiDurumu" || durum == "IadeDurumu")
+                            {
+                                <span class="text-danger fw-bold">
+                                    <i class="fa-solid fa-ban me-1"></i>İşlem Yapılamaz (İptal/İade)
+                                </span>
+                            }
+                            else if (durum == "TeslimEdildiDurumu")
+                            {
+                                <span class="text-success fw-bold">
+                                    <i class="fa-solid fa-check-double me-1"></i>Teslimat Tamamlandı
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-action="KargoDurumGuncelle" method="post" class="d-inline">
+                                    <input type="hidden" name="siparisId" value="@siparis.Id" />
+                                    <button type="submit" name="islem" value="Ileri" class="btn btn-sm btn-primary fw-bold shadow-sm">
+                                        <i class="fa-solid fa-forward-step me-1"></i> Durumu İlerlet
+                                    </button>
+                                    <button type="submit" name="islem" value="HataIade" class="btn btn-sm btn-danger fw-bold shadow-sm">
+                                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Hatalı Ürün (İade)
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
